@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Videos · frame-studio{% endblock %}
+{% block main %}
+<section class="panel">
+  <div class="row between">
+    <h1>Videos</h1>
+    <button id="rescan" class="ghost">Scan again</button>
+  </div>
+  <p class="hint">A video is identified by the md5 of its bytes. A folder video with the md5 of a catalog video gets the
+    reference of that catalog video.</p>
+  <div class="tablewrap">
+  <table id="videos" class="grid">
+    <thead><tr><th>Video</th><th>Origin</th><th>Reference</th><th>Frames</th><th>Sections</th><th>Single frames</th><th>Extraction</th><th>Proxy</th><th></th></tr></thead>
+    <tbody><tr><td colspan="9" class="hint">Scanning… (the first scan computes the md5 of each folder video)</td></tr></tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/library.js?v={{ version }}"></script>{% endblock %}

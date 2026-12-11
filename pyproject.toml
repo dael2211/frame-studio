@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "frame-studio"
+dynamic = ["version"]
+description = "Web UI to select, extract and review video frames for computer vision datasets."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["computer-vision", "dataset", "video", "frame-extraction", "annotation"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Framework :: FastAPI",
+  "Topic :: Scientific/Engineering :: Image Recognition",
+]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "jinja2>=3.1",
+  "sse-starlette>=2.1",
+  "starlette>=0.50",
+  "pyyaml>=6",
+  "numpy>=1.26",
+  "opencv-python-headless>=4.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]
+
+[project.scripts]
+frame-studio = "frame_studio.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/dael2211/frame-studio"
+
+[tool.setuptools.dynamic]
+version = {attr = "frame_studio.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+frame_studio = ["web/templates/*.html", "web/static/*", "plugins/*/templates/*.html", "plugins/*/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "PL"]
+ignore = [
+  "PLR0913",   # use cases take their ports as arguments
+  "PLR2004",   # domain constants are named where they matter; numbers in tests are data
+  "RUF001",    # UI text uses typographic characters
+  "PLC0415",   # imports inside functions keep the CLI start fast
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR0915"]

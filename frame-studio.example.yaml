@@ -1,0 +1,18 @@
+# Copy to frame-studio.yaml (git ignores it), or set FRAME_STUDIO_CONFIG.
+cache_dir: ~/.cache/frame-studio   # proxies, extraction runs, jobs, md5 cache
+author: Your Name                  # author of selections and acceptances
+folders:                           # folders with videos
+  - ~/videos
+labels: []                         # closed list of section labels. Empty: free text
+host: 127.0.0.1                    # loopback only. The UI has no login
+port: 8765
+tools: {}                          # optional: ffmpeg, ffprobe (path or name), font (TTF for the frame number)
+
+# Optional plugin: campaign videos and dataset versions in a frame-extraction stage repo.
+# plugins:
+#   stage_repo:
+#     repo: ~/stage-repo             # checkout of the stage repo
+#     project: my-project            # projects/<slug> in the stage repo
+#     toolchain_bin: ~/.venvs/stage/bin   # dvc, aievidence, frame-extraction
+#     evidence_repo: ~/evidence      # checkout of the ID register, for ID allocation
+#     urn_namespace: ""              # optional. Default: the namespace of the project register

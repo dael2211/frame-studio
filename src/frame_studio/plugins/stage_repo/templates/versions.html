@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Dataset versions · frame-studio{% endblock %}
+{% block main %}
+<section class="panel">
+  <h1>Dataset versions</h1>
+  <p class="hint">Steps: <b>prepare</b> (branch data/&lt;name&gt;-&lt;version&gt; and config commit; emit refuses a dirty tree) →
+    <b>repro</b> (<code>dvc repro emit_manifest@&lt;key&gt;</code>) → <b>publish</b> (commit with Evidence-* and Knowledge-Id trailers,
+    tag, dvc push, git push, publish-check). The merge by PR stays with you.</p>
+  <div id="versions"></div>
+</section>
+<section class="panel">
+  <h1>Campaign raw data</h1>
+  <p class="hint">extract decodes every file of a campaign. The raw folder must be local.</p>
+  <div id="campaigns" class="row wrap"></div>
+</section>
+<section class="panel">
+  <h1>Jobs</h1>
+  <div class="tablewrap"><table class="grid compact" id="jobs">
+    <thead><tr><th>id</th><th>kind</th><th>state</th><th>progress</th><th>inputs</th><th></th></tr></thead><tbody></tbody>
+  </table></div>
+  <h2 id="logtitle" class="hidden">Log</h2>
+  <pre id="log" class="log hidden"></pre>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/plugins/stage_repo/static/versions.js?v={{ version }}"></script>{% endblock %}

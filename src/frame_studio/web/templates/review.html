@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Review · {{ video.name }} · frame-studio{% endblock %}
+{% block main %}
+<div id="review" data-vid="{{ video.vid }}" data-run="{{ run }}">
+  <section class="panel sticky-top">
+    <div class="row between">
+      <div>
+        <h1>Review · <a href="/video/{{ video.vid }}">{{ video.name }}</a></h1>
+        <p id="runinfo" class="hint"></p>
+      </div>
+      <div class="row">
+        <label class="inline">Show <select id="show"><option value="all">all</option><option value="in">included</option><option value="out">excluded</option></select></label>
+        <label class="inline">Size <input id="size" type="range" min="120" max="420" value="200"></label>
+        <button id="accept" class="primary">Accept extraction</button>
+      </div>
+    </div>
+    <p id="state" class="hint"></p>
+    <p class="hint">Click a frame to open it (←/→ next, <b>X</b> include/exclude, a reason + Enter excludes, Esc close). A frame that a filter rejected
+      starts as excluded. Excluded frames and the reason go into the selection file and the dataset manifest.</p>
+  </section>
+  <div id="groups"></div>
+</div>
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+  <div class="lbbar">
+    <span id="lbtitle"></span>
+    <span class="row">
+      <label class="inline">Reason <input id="lbreason" placeholder="reason to exclude" style="width:260px"></label>
+      <button id="lbtoggle"></button>
+      <button id="lbprev">◀</button><button id="lbnext">▶</button><button id="lbclose">✕</button>
+    </span>
+  </div>
+  <img id="lbimg" alt="">
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/review.js?v={{ version }}"></script>{% endblock %}

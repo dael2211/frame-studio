@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ video.name }} · frame-studio{% endblock %}
+{% block main %}
+<div class="player-layout" data-vid="{{ video.vid }}">
+  <section class="stage">
+    <div class="titlebar">
+      <h1 title="{{ video.path }}">{{ video.name }}</h1>
+      <span id="vref" class="pill"></span>
+    </div>
+    <div id="noproxy" class="panel hidden">
+      <p>No proxy video. The proxy has one frame for each decoded source frame. The decode index is burned in at the top left.</p>
+      <button id="buildproxy">Build proxy</button>
+      <div id="proxyprog" class="progress hidden"><div></div></div>
+    </div>
+    <div id="vidwrap" class="vidwrap hidden"><video id="video" preload="auto" playsinline muted></video></div>
+
+    <div id="controls" class="hidden">
+      <div class="transport">
+        <div class="btns">
+          <button data-step="-10" title="Back 10 frames (Shift+Left)">−10</button>
+          <button data-step="-1" title="Back 1 frame (Left)">◀ 1</button>
+          <button id="play" class="primary" title="Play / pause (Space)">▶ Play</button>
+          <button data-step="1" title="Forward 1 frame (Right)">1 ▶</button>
+          <button data-step="10" title="Forward 10 frames (Shift+Right)">+10</button>
+        </div>
+        <div class="btns speeds" role="group" aria-label="Speed">
+          <span class="lbl">Speed</span>
+          <button data-rate="0.1">0.1×</button><button data-rate="0.25">0.25×</button>
+          <button data-rate="0.5">0.5×</button><button data-rate="1" class="on">1×</button><button data-rate="2">2×</button><button data-rate="4">4×</button>
+        </div>
+        <div class="readout">
+          <span>frame <b id="fnum">0</b> / <span id="ftotal">0</span></span>
+          <span id="tsrc" class="muted"></span>
+          <label class="goto">go to <input id="goto" type="number" min="0" step="1"></label>
+        </div>
+      </div>
+
+      <div class="tlwrap">
+        <canvas id="overview" height="18" title="Whole video. Click to seek"></canvas>
+        <canvas id="timeline" height="64" title="Click or drag to seek. Wheel to zoom"></canvas>
+      </div>
+
+      <div class="toolrow panel">
+        <h2>Play a section</h2>
+        <div class="rangerow">
+          <label>From frame <span class="inrow"><input id="pfrom" type="number" min="0"><button class="tiny" data-cur="pfrom" title="Current frame">⟵ now</button></span><small id="pfrom_s" class="muted"></small></label>
+          <label>To frame <span class="inrow"><input id="pto" type="number" min="0"><button class="tiny" data-cur="pto" title="Current frame">⟵ now</button></span><small id="pto_s" class="muted"></small></label>
+          <div class="inrow bottom">
+            <button id="playrange" class="primary">▶ Play section</button>
+            <label class="check"><input id="loop" type="checkbox"> loop</label>
+            <button id="clearrange" class="ghost">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolrow panel">
+        <h2>Auto-select</h2>
+        <div class="inrow">
+          <label class="inline">n <input id="autospread_n" type="number" min="1" step="1" value="20" style="width:70px"></label>
+          <button id="autospread" class="primary" title="Section over the whole video with rule sharp_colour_spread">Sharp + spread over time, brightness, colour</button>
+        </div>
+        <p class="hint">Adds one section over the whole video. At extraction: n time bins; in each bin a sharp frame that is
+          as different as possible in brightness and redness from the frames already selected. Keyframe artefact frames,
+          dead frames and the first and last 2 s are excluded.</p>
+      </div>
+
+      <div class="toolrow panel">
+        <h2 id="secTitle">Add a section</h2>
+        <div class="rangerow">
+          <label>Start frame (I) <span class="inrow"><input id="sstart" type="number" min="0"><button class="tiny" data-cur="sstart">⟵ now</button></span><small id="sstart_s" class="muted"></small></label>
+          <label>End frame (O) <span class="inrow"><input id="send" type="number" min="0"><button class="tiny" data-cur="send">⟵ now</button></span><small id="send_s" class="muted"></small></label>
+          <div class="inrow bottom"><button id="fromplay" class="ghost" title="Copy the play section">⟵ play section</button></div>
+        </div>
+        <div class="rangerow">
+          <label>Label <span id="labelslot"></span></label>
+          <label>Extraction rule <select id="rule"></select></label>
+          <div id="ruleparams" class="inrow wrap"></div>
+        </div>
+        <p id="ruledesc" class="hint"></p>
+        <label>Note <textarea id="snote" rows="2" placeholder="what happens in this section, why it is selected"></textarea></label>
+        <div class="inrow">
+          <button id="addsection" class="primary">Add section</button>
+          <button id="canceledit" class="ghost hidden">Cancel edit</button>
+          <span id="secmsg" class="error"></span>
+        </div>
+      </div>
+
+      <div class="toolrow panel">
+        <h2>Add a single frame (P)</h2>
+        <div class="rangerow">
+          <label>Frame <span class="inrow"><input id="fidx" type="number" min="0"><button class="tiny" data-cur="fidx">⟵ now</button></span><small id="fidx_s" class="muted"></small></label>
+          <label class="grow">Note <input id="fnote" type="text" placeholder="optional"></label>
+          <div class="inrow bottom"><button id="addframe" class="primary">Add frame</button></div>
+        </div>
+      </div>
+      <div class="hint keys">Space play · ←/→ 1 frame · Shift+←/→ 10 · [ ] speed · <b>I</b> section start · <b>O</b> section end · <b>P</b> single frame · wheel on timeline: zoom</div>
+    </div>
+  </section>
+
+  <aside class="side selwin">
+    <div class="panel sticky">
+      <div class="row between">
+        <h2>Selections <span id="selcount" class="muted"></span></h2>
+        <span id="status" class="pill"></span>
+      </div>
+      <p class="hint">Saved to <code id="spath"></code> <span id="savestate" class="pill"></span></p>
+      <div id="sellist" class="sellist"></div>
+      <div class="extractbox">
+        <div class="row">
+          <label class="inline">Min. sharpness <input id="min_sharpness" type="number" min="0" step="1" value="0" style="width:80px"></label>
+          <label class="check"><input id="drop_dead" type="checkbox" checked> drop dead frames</label>
+        </div>
+        <div class="row between">
+          <span id="total" class="muted"></span>
+          <button id="extract" class="primary">Extract → review</button>
+        </div>
+        <div id="exprog" class="progress hidden"><div></div></div>
+        <p id="lastrun" class="hint"></p>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/player.js?v={{ version }}"></script>{% endblock %}

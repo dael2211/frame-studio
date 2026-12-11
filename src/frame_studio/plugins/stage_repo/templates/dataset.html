@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Dataset version · frame-studio{% endblock %}
+{% block main %}
+<section class="panel">
+  <h1>1 · Videos with an accepted extraction</h1>
+  <p class="hint">A dataset version takes the accepted frame list of each selected video, with method <code>manual</code>.
+    The rules, the notes and the review of each video go into <code>extraction.params.selection</code> of the manifest.</p>
+  <div class="tablewrap"><table class="grid compact" id="vids">
+    <thead><tr><th></th><th>Video</th><th>Campaign · session · file</th><th>Sections</th><th>Single frames</th><th>Extraction</th><th>Accepted frames</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p id="sum" class="hint"></p>
+</section>
+
+<section class="panel">
+  <h1>2 · Dataset version</h1>
+  <p class="hint">frame-studio writes params.yaml, dvc.yaml and dataset.config.yaml in the stage repo, plus a draft
+    decision note. Owner text is not pre-filled.</p>
+  <div class="formgrid">
+    <label>Name (kebab-case) <input id="dname" placeholder="gent-scaffolds"></label>
+    <label>Version <input id="dversion" value="v1"></label>
+    <div class="regbox"><span id="regstate" class="pill">ID not checked</span>
+      <button id="allocate" class="ghost hidden">Allocate ID in ai-evidence</button></div>
+  </div>
+  <div class="formgrid wide">
+    <label>Intended use (owner) <textarea id="intended_use" rows="2"></textarea></label>
+    <label>Representativeness note (owner) <textarea id="representativeness_note" rows="3"></textarea></label>
+    <label>Split rationale (owner) <textarea id="split_rationale" rows="2"></textarea></label>
+    <label>test_sealed_by (owner) <input id="test_sealed_by"></label>
+    <label>Notes <textarea id="notes" rows="2"></textarea></label>
+  </div>
+  <div class="formgrid">
+    <label>Train fraction <input id="fraction_train" type="number" step="0.05" value="1"></label>
+    <label>Val fraction <input id="fraction_val" type="number" step="0.05" value="0"></label>
+    <label>Test fraction <input id="fraction_test" type="number" step="0.05" value="0"></label>
+    <label>pHash threshold <input id="hamming_threshold" type="number" value="6"></label>
+    <label>Far pairs <input id="far_pairs" type="number" value="2000"></label>
+    <label>Dedup seed <input id="dedup_seed" type="number" value="0"></label>
+  </div>
+  <button id="write" class="primary">Write dataset version</button>
+  <p id="werr" class="error"></p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/plugins/stage_repo/static/dataset.js?v={{ version }}"></script>{% endblock %}

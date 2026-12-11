@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}frame-studio{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css?v={{ version }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">frame-studio</a>
+  <nav>
+    <a href="/" class="{{ 'on' if request.url.path == '/' }}">Videos</a>
+    {% for path, title in nav %}<a href="{{ path }}" class="{{ 'on' if request.url.path == path }}">{{ title }}</a>
+    {% endfor %}
+  </nav>
+  <span class="meta">{% if label %}<b>{{ label }}</b> · {% endif %}v{{ version }}</span>
+</header>
+<main>{% block main %}{% endblock %}</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/common.js?v={{ version }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
